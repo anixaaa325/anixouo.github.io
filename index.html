@@ -2,30 +2,973 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>独立游戏合集导航</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>自动驾驶</title>
 <style>
-body { background: #f8fafc; font-family: sans-serif; color: #0f172a; margin: 0; padding: 40px 20px; }
-.container { max-width: 900px; margin: 0 auto; }
-h1 { text-align: center; margin-bottom: 30px; font-size: 28px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-.card { background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.btn { display: inline-block; background: #2563eb; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; margin-top: 16px; font-weight: bold; font-size: 14px; }
-.btn:hover { background: #1d4ed8; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;overflow:hidden;background:#e8edf2;
+  display:flex;align-items:center;justify-content:center;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,#f8fafc 0%,#dfe5ec 72%);
+}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;transform-origin:center center}
+.caption{font-size:11px;color:#8a94a6;letter-spacing:.2em;white-space:nowrap}
+
+/* ============ 机身 ============ */
+.phone{
+  position:relative;width:418px;height:872px;padding:14px;border-radius:54px;
+  background:linear-gradient(155deg,#f0f3f7,#d8dee6 55%,#c8cfd8);
+  box-shadow:
+    0 0 0 2px #b8c0ca,
+    0 0 0 3px #d8dee6,
+    0 34px 80px -22px rgba(60,80,110,.35),
+    0 0 110px -40px rgba(90,130,180,.15);
+}
+.phone::after{content:"";position:absolute;inset:0;border-radius:54px;pointer-events:none;border:1px solid rgba(255,255,255,.8)}
+.side-btn{position:absolute;background:#c0c8d2;border-radius:2px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6)}
+.side-btn.power{right:-3px;top:206px;width:4px;height:78px}
+.side-btn.volup{left:-3px;top:170px;width:4px;height:44px}
+.side-btn.voldn{left:-3px;top:226px;width:4px;height:44px}
+
+.screen{position:relative;width:390px;height:844px;border-radius:42px;background:#eef2f7;overflow:hidden}
+.island{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:112px;height:30px;border-radius:16px;background:#1a1c22;z-index:60;
+  box-shadow:inset 0 0 2px rgba(255,255,255,.15);
+}
+
+/* ============ 状态栏 ============ */
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:44px;z-index:55;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;color:#3a4250;font-size:12.5px;font-weight:600;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;
+}
+.sb-right{display:flex;align-items:center;gap:6px}
+.sb-signal{display:flex;align-items:flex-end;gap:1.5px;height:10px}
+.sb-signal i{width:2.6px;border-radius:1px;background:#3a4250;transition:opacity .25s}
+.sb-signal i:nth-child(1){height:3.5px}
+.sb-signal i:nth-child(2){height:5.5px}
+.sb-signal i:nth-child(3){height:7.5px}
+.sb-signal i:nth-child(4){height:9.5px}
+.sb-signal.dim i{opacity:.2}
+.sb-nosig{display:none;font-size:10px;color:#3a4250;letter-spacing:.04em}
+.sb-nosig.show{display:inline}
+.sb-wifi{width:14px;height:10px;display:block}
+.sb-batt-pct{font-size:10.5px;color:#3a4250}
+.sb-batt{width:21px;height:10.5px;border:1.3px solid rgba(58,66,80,.45);border-radius:3px;position:relative;padding:1.2px}
+.sb-batt::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:1.8px;height:4px;border-radius:0 1px 1px 0;background:rgba(58,66,80,.45)}
+.sb-batt i{display:block;height:100%;width:78%;border-radius:1px;background:#3a4250;transition:width .6s}
+.sb-batt.low{border-color:#c0504a}
+.sb-batt.low::after{background:#c0504a}
+.sb-batt.low i{background:#c0504a}
+
+/* ============ 音量 ============ */
+.vol-btn{
+  position:absolute;top:52px;right:10px;z-index:66;width:30px;height:30px;
+  border-radius:50%;border:1px solid rgba(58,66,80,.15);
+  background:rgba(255,255,255,.6);color:#6a7486;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  transition:background .2s;
+  box-shadow:0 1px 3px rgba(60,80,110,.12);
+}
+.vol-btn:active{background:rgba(255,255,255,.9)}
+.vol-btn svg{width:14px;height:14px;display:block}
+
+/* ============ 仪表盘 ============ */
+.dashboard{
+  position:absolute;top:44px;left:0;right:0;bottom:0;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#f4f7fa,#e8eef5);
+  transition:opacity .3s;
+}
+
+.nav-bar{
+  flex-shrink:0;margin:8px 12px 0;
+  padding:12px 16px;border-radius:14px;
+  background:linear-gradient(180deg,#ffffff,#f5f8fc);
+  border:1px solid #e0e6ee;
+  box-shadow:0 2px 8px rgba(60,80,110,.06),inset 0 1px 0 #fff;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color .3s,background .3s;
+}
+.nav-bar.warn{border-color:#f0c8c0;background:linear-gradient(180deg,#fff8f6,#fef0ec)}
+.nav-icon{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(150deg,#e8f0fc,#d4e4f8);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .3s;
+}
+.nav-bar.warn .nav-icon{background:linear-gradient(150deg,#fce8e4,#f8d8d0)}
+.nav-icon svg{width:20px;height:20px;display:block}
+.nav-text{flex:1;min-width:0}
+.nav-title{font-size:13px;font-weight:700;color:#2a3240;letter-spacing:.02em;transition:color .3s}
+.nav-bar.warn .nav-title{color:#a8382e}
+.nav-sub{font-size:10px;color:#8a94a6;margin-top:2px;font-family:ui-monospace,monospace;letter-spacing:.03em}
+.nav-progress{height:3px;border-radius:2px;background:#e8eef5;margin-top:6px;overflow:hidden}
+.nav-progress i{display:block;height:100%;width:0%;border-radius:2px;background:linear-gradient(90deg,#4a9eff,#6db8ff);transition:width .5s}
+.nav-bar.warn .nav-progress i{background:linear-gradient(90deg,#e85a4a,#f0806a)}
+
+.speed-area{
+  flex:1;position:relative;display:flex;align-items:center;justify-content:center;
+  transition:transform .6s cubic-bezier(.4,0,.2,1);
+}
+.speed-area.shrink{transform:translateX(-60px) scale(.72)}
+.speed-ring{position:relative;width:280px;height:280px}
+.speed-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{stroke:#e0e8f0;stroke-width:14;fill:none}
+.ring-fg{stroke:#4a9eff;stroke-width:14;fill:none;stroke-linecap:round;transition:stroke .4s,stroke-dashoffset .5s cubic-bezier(.4,0,.2,1)}
+.ring-fg.warn{stroke:#e85a4a}
+.speed-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.speed-value{
+  font-size:76px;font-weight:300;color:#1a2230;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.04em;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  transition:color .3s;
+}
+.speed-value.warn{color:#a8382e}
+.speed-unit{font-size:13px;color:#8a94a6;letter-spacing:.14em;font-family:ui-monospace,monospace}
+.speed-mode{
+  margin-top:6px;font-size:10px;color:#4a9eff;letter-spacing:.1em;
+  padding:3px 10px;border-radius:10px;background:rgba(74,158,255,.1);
+  font-family:ui-monospace,monospace;font-weight:600;
+  transition:color .3s,background .3s;
+}
+.speed-mode.warn{color:#e85a4a;background:rgba(232,90,74,.1)}
+
+.mini-map{
+  position:absolute;right:-220px;top:80px;width:200px;height:280px;z-index:20;
+  background:linear-gradient(180deg,#ffffff,#f5f8fc);
+  border:1px solid #e0e6ee;border-radius:16px;
+  box-shadow:0 8px 24px -6px rgba(60,80,110,.2),inset 0 1px 0 #fff;
+  padding:10px;
+  transition:right .5s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;gap:8px;
+}
+.mini-map.show{right:12px}
+.mini-map svg{flex:1;display:block;width:100%;height:100%}
+.map-info{flex-shrink:0;text-align:center}
+.map-dist{
+  font-size:15px;font-weight:700;color:#e85a4a;
+  font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;
+  transition:color .4s;
+}
+.map-dist.safe{color:#3ddc84}
+.map-label{font-size:9px;color:#8a94a6;letter-spacing:.08em;font-family:ui-monospace,monospace;margin-top:1px}
+.map-warn{
+  font-size:9.5px;color:#e85a4a;letter-spacing:.06em;font-weight:600;
+  margin-top:4px;opacity:0;transition:opacity .3s;
+  font-family:ui-monospace,monospace;
+}
+.map-warn.show{opacity:1}
+
+.bottom-bar{
+  flex-shrink:0;margin:0 12px 8px;
+  padding:10px 16px;border-radius:14px;
+  background:linear-gradient(180deg,#ffffff,#f5f8fc);
+  border:1px solid #e0e6ee;
+  box-shadow:0 2px 8px rgba(60,80,110,.05),inset 0 1px 0 #fff;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.bb-item{display:flex;flex-direction:column;gap:2px;align-items:center}
+.bb-val{font-size:14px;font-weight:700;color:#2a3240;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.bb-label{font-size:8.5px;color:#8a94a6;letter-spacing:.08em;font-family:ui-monospace,monospace}
+.bb-mid{
+  font-size:22px;font-weight:700;color:#4a9eff;
+  font-family:ui-monospace,monospace;
+  padding:0 16px;
+  border-left:1px solid #e0e6ee;border-right:1px solid #e0e6ee;
+}
+
+.action-bar{
+  position:absolute;bottom:72px;left:0;right:0;z-index:25;
+  display:flex;justify-content:center;gap:10px;
+  pointer-events:none;
+}
+.action-btn{
+  padding:12px 24px;border-radius:24px;border:none;
+  background:linear-gradient(180deg,#4a9eff,#3a8ae8);color:#fff;
+  font:inherit;font-size:13px;font-weight:650;letter-spacing:.06em;
+  cursor:pointer;pointer-events:auto;
+  box-shadow:0 6px 18px -4px rgba(74,158,255,.5);
+  transition:background .2s,transform .1s,opacity .3s;
+  opacity:0;transform:translateY(8px);
+  pointer-events:none;
+}
+.action-btn.show{opacity:1;transform:none;pointer-events:auto}
+.action-btn:active{transform:scale(.96)}
+.action-btn.warn{background:linear-gradient(180deg,#e85a4a,#d04a3a);box-shadow:0 6px 18px -4px rgba(232,90,74,.5)}
+.action-btn.ghost{background:linear-gradient(180deg,#ffffff,#f0f4f8);color:#3a4250;border:1px solid #d0d8e2;box-shadow:0 4px 12px -4px rgba(60,80,110,.15)}
+
+.lock-screen{
+  position:absolute;inset:0;z-index:200;
+  background:linear-gradient(170deg,#0a0e18,#121a2e 55%,#0a0e18);
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:120px;
+  opacity:0;visibility:hidden;
+  transition:opacity 1.2s,visibility 1.2s;
+}
+.lock-screen.on{opacity:1;visibility:visible}
+.lock-time{
+  font-size:66px;font-weight:200;color:#e8ecf4;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+.lock-date{font-size:13px;color:#8a94a6;letter-spacing:.12em;margin-top:8px}
+.lock-list{margin-top:40px;width:84%;display:flex;flex-direction:column;gap:10px}
+.lock-msg{
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:15px;padding:13px 15px;
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;gap:11px;align-items:flex-start;
+  transform:translateY(-14px);opacity:0;
+  transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1);
+  cursor:pointer;
+}
+.lock-msg.in{transform:none;opacity:1}
+.msg-avatar{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(150deg,#e8a04a,#c0803a);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#fff;font-weight:700;
+}
+.msg-body{flex:1;min-width:0}
+.msg-from{font-size:10px;color:#8a94a6;letter-spacing:.04em;margin-bottom:2px}
+.msg-text{font-size:12.5px;color:#e8ecf4;line-height:1.55;letter-spacing:.01em}
+.msg-time{font-size:9.5px;color:#5a6478;flex-shrink:0;padding-top:1px;font-family:ui-monospace,monospace}
+
+.signature{
+  position:absolute;inset:0;z-index:250;
+  background:#0a0b0e;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:300;color:#7d8593;
+  letter-spacing:.62em;text-indent:.62em;
+  opacity:0;visibility:hidden;
+  transition:opacity 2.8s ease,visibility 2.8s ease;
+  pointer-events:none;
+}
+.signature.on{opacity:1;visibility:visible}
+
+.toast{
+  position:absolute;left:50%;bottom:120px;transform:translate(-50%,8px);
+  z-index:95;max-width:300px;padding:9px 16px;border-radius:18px;
+  background:rgba(42,50,64,.95);color:#e8ecf4;font-size:11px;
+  letter-spacing:.04em;text-align:center;line-height:1.5;
+  border:1px solid rgba(255,255,255,.08);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  font-family:ui-monospace,monospace;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.screen.invert{filter:invert(1)}
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>🎮 独立游戏合集导航 (anixouo.github.io)</h1>
-  <div class="grid">
-    
-      <div class="card">
-        <h3>自动驾驶 (仿真模拟)</h3>
-        <p style="color: #64748b; font-size: 14px; margin-top: 8px;">沉浸式的自动驾驶模拟体验与危机应对互动。</p>
-        <a class="btn" href="https://anixouo.github.io/auto-drive/" target="_blank">进入游戏游玩</a>
+
+<div class="stage" id="stage">
+  <div class="phone">
+    <div class="side-btn volup"></div>
+    <div class="side-btn voldn"></div>
+    <div class="side-btn power"></div>
+
+    <div class="screen" id="screen">
+      <div class="island"></div>
+
+      <div class="statusbar">
+        <span id="sbTime">00:12:04</span>
+        <div class="sb-right">
+          <span class="sb-nosig" id="sbNoSig">无服务</span>
+          <div class="sb-signal" id="sbSignal"><i></i><i></i><i></i><i></i></div>
+          <svg class="sb-wifi" viewBox="0 0 16 12" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 10.6 L5.4 7.7 A3.9 3.9 0 0 1 10.6 7.7 Z" fill="#3a4250"/>
+            <path d="M3.2 5.3 A7 7 0 0 1 12.8 5.3" fill="none" stroke="#3a4250" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M1.2 3 A10 10 0 0 1 14.8 3" fill="none" stroke="#3a4250" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="sb-batt-pct" id="sbBattPct">82%</span>
+          <div class="sb-batt" id="sbBatt"><i id="sbBattFill"></i></div>
+        </div>
       </div>
-    
+
+      <button class="vol-btn" id="volBtn" aria-label="音量">
+        <svg id="volIcon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 9 L4 15 L8 15 L13 19 L13 5 L8 9 Z" fill="currentColor"/>
+          <path d="M16.5 8.5 A5 5 0 0 1 16.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M19 6 A8.5 8.5 0 0 1 19 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="dashboard" id="dashboard">
+        <div class="nav-bar" id="navBar">
+          <div class="nav-icon" id="navIcon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="2" stroke-linecap="round">
+              <path d="M12 2 L12 22 M12 2 L6 8 M12 2 L18 8"/>
+            </svg>
+          </div>
+          <div class="nav-text">
+            <div class="nav-title" id="navTitle">智能驾驶已启动</div>
+            <div class="nav-sub" id="navSub">系统自检中</div>
+            <div class="nav-progress"><i id="navProgress"></i></div>
+          </div>
+        </div>
+
+        <div class="speed-area" id="speedArea">
+          <div class="speed-ring">
+            <svg viewBox="0 0 280 280">
+              <circle class="ring-bg" cx="140" cy="140" r="120"/>
+              <circle class="ring-fg" id="ringFg" cx="140" cy="140" r="120"
+                stroke-dasharray="754" stroke-dashoffset="754"/>
+            </svg>
+            <div class="speed-center">
+              <div class="speed-value" id="speedValue">0</div>
+              <div class="speed-unit">km/h</div>
+              <div class="speed-mode" id="speedMode">智能驾驶 · NOP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-map" id="miniMap">
+          <svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="180" height="240" fill="#f0f4f8" rx="8"/>
+            <rect x="50" y="0" width="80" height="240" fill="#e4eaf2"/>
+            <line x1="90" y1="0" x2="90" y2="240" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
+            <line x1="55" y1="0" x2="55" y2="240" stroke="#d0d8e2" stroke-width="1"/>
+            <line x1="125" y1="0" x2="125" y2="240" stroke="#d0d8e2" stroke-width="1"/>
+            <g id="carGroup" transform="translate(90,170)">
+              <rect x="-16" y="-26" width="32" height="52" rx="6" fill="#4a9eff"/>
+              <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#e8f4ff" opacity="0.8"/>
+              <rect x="-12" y="6" width="24" height="16" rx="3" fill="#e8f4ff" opacity="0.8"/>
+            </g>
+            <circle id="rearDot" cx="90" cy="220" r="8" fill="#e85a4a" opacity="0"/>
+            <circle id="rearGlow" cx="90" cy="220" r="16" fill="#e85a4a" opacity="0"/>
+          </svg>
+          <div class="map-info">
+            <div class="map-dist" id="mapDist">-- m</div>
+            <div class="map-label">后方车辆距离</div>
+            <div class="map-warn" id="mapWarn">⚠ 追尾风险</div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="bb-item">
+            <div class="bb-val" id="bbBatt">82%</div>
+            <div class="bb-label">电量</div>
+          </div>
+          <div class="bb-item">
+            <div class="bb-val" id="bbRange">386 km</div>
+            <div class="bb-label">续航</div>
+          </div>
+          <div class="bb-mid" id="bbGear">D</div>
+          <div class="bb-item">
+            <div class="bb-val" id="bbTemp">22°C</div>
+            <div class="bb-label">车外</div>
+          </div>
+          <div class="bb-item">
+            <div class="bb-val" id="bbSpeed2">0</div>
+            <div class="bb-label">km/h</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <button class="action-btn" id="btnConfirm">确认</button>
+        <button class="action-btn warn" id="btnAccel">加速</button>
+        <button class="action-btn ghost" id="btnLane">变道</button>
+        <button class="action-btn warn" id="btnTakeover">接管车辆</button>
+      </div>
+
+      <div class="lock-screen" id="lockScreen">
+        <div class="lock-time">07:12</div>
+        <div class="lock-date">12月25日 星期三</div>
+        <div class="lock-list" id="lockList"></div>
+      </div>
+
+      <div class="signature" id="signature">自动驾驶</div>
+
+      <div class="toast" id="toast"></div>
+    </div>
   </div>
+  <div class="caption">模拟界面 · 纯属虚构</div>
 </div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+
+/* =========================================================
+   自适应缩放
+   ========================================================= */
+var stageEl = $('stage');
+function fitStage() {
+  stageEl.style.transform = 'scale(1)';
+  var w = stageEl.offsetWidth, h = stageEl.offsetHeight;
+  var s = Math.min((window.innerWidth - 48) / w, (window.innerHeight - 48) / h, 1);
+  if (!isFinite(s) || s <= 0) s = 1;
+  stageEl.style.transform = 'scale(' + s.toFixed(4) + ')';
+}
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', function () { setTimeout(fitStage, 120); });
+
+/* =========================================================
+   状态
+   ========================================================= */
+var T = 0;
+var startTs = performance.now();
+var audioOn = true;
+var speed = 0;
+var targetSpeed = 0;
+var rearDist = 80;
+var confirmed = false;
+var accelClicked = false;
+var laneClicked = false;
+var takeoverClicked = false;
+
+/* =========================================================
+   音频
+   ========================================================= */
+var actx = null, master = null;
+var engineOsc = null, engineGain = null, engineNoise = null, engineNoiseGain = null;
+var alarmOsc = null, alarmGain = null;
+var alarmActive = false;
+var hornTimer = null;
+var ambientStopped = false;   // 环境音（引擎、喇叭）是否已停止
+var alarmStopped = false;     // 警报是否已停止
+
+function initAudio() {
+  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try { actx = new AC(); } catch (e) { actx = null; return; }
+  master = actx.createGain();
+  master.gain.value = audioOn ? 0.5 : 0.0001;
+  master.connect(actx.destination);
+
+  /* 引擎声：低频锯齿 + 噪声 */
+  engineGain = actx.createGain();
+  engineGain.gain.value = 0.035;
+  engineGain.connect(master);
+
+  engineOsc = actx.createOscillator();
+  engineOsc.type = 'sawtooth';
+  engineOsc.frequency.value = 55;
+  engineOsc.connect(engineGain);
+  engineOsc.start();
+
+  var sr = actx.sampleRate, len = Math.floor(sr * 2);
+  var buf = actx.createBuffer(1, len, sr);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  engineNoise = actx.createBufferSource();
+  engineNoise.buffer = buf; engineNoise.loop = true;
+  engineNoiseGain = actx.createGain();
+  engineNoiseGain.gain.value = 0.006;
+  engineNoise.connect(engineNoiseGain);
+  engineNoiseGain.connect(master);
+  engineNoise.start();
+
+  scheduleHonk();
+}
+
+function setMaster(on) {
+  if (!master || !actx) return;
+  var t = actx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(on ? 0.5 : 0.0001, t + 0.08);
+}
+
+function tone(freq, dur, vol, type, delay, sweepTo) {
+  if (!actx || !audioOn) return;
+  var t = actx.currentTime + (delay || 0);
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t);
+  if (sweepTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, sweepTo), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.06);
+}
+
+function noiseBurst(dur, vol) {
+  if (!actx || !audioOn) return;
+  var sr = actx.sampleRate, n = Math.max(1, Math.floor(sr * dur));
+  var buf = actx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) {
+    var env = Math.pow(1 - i / n, 2);
+    d[i] = (Math.random() * 2 - 1) * env;
+  }
+  var src = actx.createBufferSource(); src.buffer = buf;
+  var g = actx.createGain(); g.gain.value = vol;
+  src.connect(g); g.connect(master); src.start();
+}
+
+function honk() {
+  if (!actx || !audioOn || ambientStopped) return;
+  tone(420, 0.18, 0.04, 'sawtooth');
+  tone(520, 0.18, 0.035, 'sawtooth', 0.01);
+}
+
+function scheduleHonk() {
+  clearTimeout(hornTimer);
+  if (ambientStopped) return;
+  var delay = 8000 + Math.random() * 7000;
+  hornTimer = setTimeout(function () {
+    if (!ambientStopped) {
+      honk();
+      scheduleHonk();
+    }
+  }, delay);
+}
+
+/* 环境音（引擎 + 噪声 + 喇叭）淡出并彻底停止 */
+function stopAmbient() {
+  if (ambientStopped) return;
+  ambientStopped = true;
+  clearTimeout(hornTimer);
+  hornTimer = null;
+
+  if (!actx) return;
+  var t = actx.currentTime;
+
+  if (engineGain) {
+    engineGain.gain.cancelScheduledValues(t);
+    engineGain.gain.setValueAtTime(engineGain.gain.value, t);
+    engineGain.gain.linearRampToValueAtTime(0.0001, t + 1.6);
+  }
+  if (engineNoiseGain) {
+    engineNoiseGain.gain.cancelScheduledValues(t);
+    engineNoiseGain.gain.setValueAtTime(engineNoiseGain.gain.value, t);
+    engineNoiseGain.gain.linearRampToValueAtTime(0.0001, t + 1.6);
+  }
+
+  setTimeout(function () {
+    try { if (engineOsc) engineOsc.stop(); } catch (e) {}
+    try { if (engineNoise) engineNoise.stop(); } catch (e) {}
+    engineOsc = null; engineNoise = null;
+    engineGain = null; engineNoiseGain = null;
+  }, 1800);
+}
+
+function startAlarm() {
+  if (!actx || !audioOn || alarmActive || alarmStopped) return;
+  alarmActive = true;
+  alarmGain = actx.createGain();
+  alarmGain.gain.value = 0.0001;
+  alarmGain.connect(master);
+  alarmOsc = actx.createOscillator();
+  alarmOsc.type = 'square';
+  alarmOsc.frequency.value = 880;
+  alarmOsc.connect(alarmGain);
+  alarmOsc.start();
+}
+
+function setAlarmLevel(level) {
+  if (!alarmGain || !actx || alarmStopped) return;
+  var t = actx.currentTime;
+  alarmGain.gain.cancelScheduledValues(t);
+  alarmGain.gain.setValueAtTime(alarmGain.gain.value, t);
+  alarmGain.gain.linearRampToValueAtTime(Math.max(0.0001, level * 0.06), t + 0.3);
+  if (alarmOsc) {
+    alarmOsc.frequency.setValueAtTime(700 + level * 500, t);
+  }
+}
+
+/* 警报淡出并停止 */
+function stopAlarm() {
+  if (alarmStopped) return;
+  alarmStopped = true;
+  if (!alarmOsc || !actx) return;
+  var t = actx.currentTime;
+  alarmGain.gain.cancelScheduledValues(t);
+  alarmGain.gain.setValueAtTime(alarmGain.gain.value, t);
+  alarmGain.gain.linearRampToValueAtTime(0.0001, t + 2);
+  setTimeout(function () {
+    try { alarmOsc.stop(); } catch (e) {}
+    alarmOsc = null; alarmGain = null; alarmActive = false;
+  }, 2200);
+}
+
+function sfxClick() { tone(1200, 0.03, 0.04, 'sine'); }
+function sfxNotify() { tone(880, 0.08, 0.035, 'sine'); tone(1180, 0.12, 0.028, 'sine', 0.07); }
+function sfxDeny() { tone(160, 0.3, 0.08, 'sine', 0, 70); noiseBurst(0.1, 0.03); }
+function sfxTakeoverFail() { tone(120, 0.4, 0.1, 'sawtooth', 0, 50); }
+
+/* =========================================================
+   Toast
+   ========================================================= */
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+
+/* =========================================================
+   时钟
+   ========================================================= */
+var clockBase = 12 * 60 + 4; // 00:12:04
+function clockStr() {
+  var s = clockBase + Math.floor(T);
+  var h = Math.floor(s / 3600) % 24;
+  var m = Math.floor((s % 3600) / 60);
+  var sec = s % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+/* =========================================================
+   UI 更新
+   ========================================================= */
+function setSpeed(v) {
+  speed = v;
+  $('speedValue').textContent = Math.round(v);
+  $('bbSpeed2').textContent = Math.round(v);
+  var pct = Math.min(1, v / 140);
+  $('ringFg').setAttribute('stroke-dashoffset', 754 * (1 - pct));
+  var battPctVal = 82 - Math.floor(T / 20);
+  $('bbBatt').textContent = battPctVal + '%';
+  $('bbRange').textContent = Math.max(0, 386 - Math.floor(T * 0.5)) + ' km';
+}
+
+function setNav(title, sub) {
+  $('navTitle').textContent = title;
+  $('navSub').textContent = sub;
+}
+
+function setNavWarn(on) {
+  $('navBar').classList.toggle('warn', on);
+}
+
+function setRearDist(d) {
+  rearDist = d;
+  var el = $('mapDist');
+  if (d > 0.5) {
+    el.textContent = d.toFixed(1) + ' m';
+    el.classList.remove('safe');
+    $('mapWarn').classList.add('show');
+  } else {
+    el.textContent = '0.0 m';
+    el.classList.add('safe');
+    $('mapWarn').classList.remove('show');
+  }
+  var dot = $('rearDot');
+  var glow = $('rearGlow');
+  var cy = 170 + 40 + Math.min(50, d * 0.5);
+  dot.setAttribute('cy', cy);
+  glow.setAttribute('cy', cy);
+  dot.setAttribute('opacity', d > 0.5 ? '1' : '0.9');
+  glow.setAttribute('opacity', d > 0.5 ? '0.4' : '0.3');
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+function bindAction(id, handler) {
+  $(id).addEventListener('click', function () {
+    initAudio();
+    sfxClick();
+    handler();
+  });
+}
+
+bindAction('btnConfirm', function () {
+  if (confirmed) return;
+  confirmed = true;
+  hideAllActions();
+  $('navProgress').style.width = '100%';
+  setNav('已确认 · 车辆减速中', '等待绿灯');
+  setTimeout(function () {
+    $('navProgress').style.width = '0%';
+  }, 1500);
+});
+
+bindAction('btnAccel', function () {
+  if (accelClicked) return;
+  accelClicked = true;
+  targetSpeed = 110;
+  $('btnAccel').classList.remove('show');
+  toast('已加速 · 后方车辆仍接近');
+});
+
+bindAction('btnLane', function () {
+  if (laneClicked) return;
+  laneClicked = true;
+  $('carGroup').setAttribute('transform', 'translate(70,170)');
+  setTimeout(function () {
+    $('carGroup').setAttribute('transform', 'translate(90,170)');
+  }, 1800);
+  $('btnLane').classList.remove('show');
+  toast('已变道 · 后方车辆跟随');
+});
+
+bindAction('btnTakeover', function () {
+  if (takeoverClicked) return;
+  takeoverClicked = true;
+  sfxTakeoverFail();
+  $('btnTakeover').classList.remove('show');
+  toast('接管失败：系统优先级更高');
+  setTimeout(function () {
+    toast('请保持当前状态');
+  }, 2200);
+});
+
+function hideAllActions() {
+  ['btnConfirm', 'btnAccel', 'btnLane', 'btnTakeover'].forEach(function (id) {
+    $(id).classList.remove('show');
+  });
+}
+
+function showAction(id) {
+  $(id).classList.add('show');
+}
+
+/* =========================================================
+   主循环
+   ========================================================= */
+function update() {
+  T = (performance.now() - startTs) / 1000;
+
+  /* 时钟 */
+  $('sbTime').textContent = clockStr();
+
+  /* 速度平滑 */
+  var diff = targetSpeed - speed;
+  speed += diff * 0.08;
+  if (Math.abs(diff) < 0.5) speed = targetSpeed;
+  setSpeed(speed);
+
+  /* 引擎声随速度变化 */
+  if (engineOsc && actx && !ambientStopped) {
+    engineOsc.frequency.setValueAtTime(40 + speed * 0.6, actx.currentTime);
+  }
+
+  /* ============ Phase 1: 0-42 正常驾驶 ============ */
+  if (T < 3) {
+    setNav('智能驾驶已启动', '系统自检中');
+  } else if (T < 8) {
+    setNav('巡航模式', '当前路段限速 80');
+    targetSpeed = 60;
+  } else if (T < 12) {
+    setNav('前方 200 米红绿灯', '预计红灯 · 请确认');
+    setNavWarn(true);
+    if (!confirmed) showAction('btnConfirm');
+    targetSpeed = 40;
+  } else if (T < 16) {
+    if (confirmed) {
+      setNav('红灯停车中', '等待绿灯');
+      targetSpeed = 0;
+    } else {
+      targetSpeed = 30;
+    }
+  } else if (T < 20) {
+    setNav('绿灯 · 车辆起步', '智能驾驶运行中');
+    setNavWarn(false);
+    targetSpeed = 80;
+  } else if (T < 24) {
+    setNav('前方 300 米弯道', '建议保持自动驾驶');
+    setNavWarn(true);
+    if (!confirmed) showAction('btnConfirm');
+    targetSpeed = 70;
+  } else if (T < 30) {
+    if (confirmed) {
+      setNav('过弯中', '转向系统已接管');
+      targetSpeed = 60;
+    } else {
+      targetSpeed = 60;
+    }
+  } else if (T < 42) {
+    setNav('正常行驶', '智能驾驶运行中');
+    setNavWarn(false);
+    targetSpeed = 75 + Math.sin(T * 0.3) * 5;
+  }
+
+  /* ============ Phase 2: 42-80 追尾警告 ============ */
+  if (T >= 42 && T < 80) {
+    if (T < 45) {
+      setNav('检测到后方车辆异常接近', '请保持当前状态');
+      setNavWarn(true);
+    } else if (T < 50) {
+      setNav('后方车辆快速接近', '系统正在评估风险');
+      setNavWarn(true);
+      $('miniMap').classList.add('show');
+      $('speedArea').classList.add('shrink');
+      startAlarm();
+      var d1 = 80 - (T - 45) * 8;
+      setRearDist(Math.max(3, d1));
+      if (!accelClicked && !laneClicked) {
+        showAction('btnAccel');
+        showAction('btnLane');
+      }
+    } else if (T < 60) {
+      setNav('⚠ 追尾风险', '请立即接管车辆');
+      setNavWarn(true);
+      var d2 = 40 - (T - 50) * 3.5;
+      setRearDist(Math.max(2, d2));
+      setAlarmLevel(0.3 + (T - 50) / 10 * 0.4);
+      targetSpeed = Math.max(40, targetSpeed - 0.3);
+    } else if (T < 70) {
+      setNav('⚠ 即将追尾', '系统无法避免碰撞');
+      setNavWarn(true);
+      var d3 = 15 - (T - 60) * 1.2;
+      setRearDist(Math.max(1, d3));
+      setAlarmLevel(0.7 + (T - 60) / 10 * 0.25);
+      $('speedValue').classList.add('warn');
+      $('speedMode').classList.add('warn');
+      $('ringFg').classList.add('warn');
+    } else if (T < 75) {
+      setNav('⚠ 碰撞倒计时', '请立即接管');
+      setNavWarn(true);
+      var d4 = 3 - (T - 70) * 0.4;
+      setRearDist(Math.max(0.5, d4));
+      setAlarmLevel(1);
+      if (!takeoverClicked) showAction('btnTakeover');
+    } else if (T < 80) {
+      /* 红点已到最低点 0.5m —— 环境音在此刻开始淡出 */
+      if (!ambientStopped) stopAmbient();
+      setNav('系统已介入', '正在执行避让');
+      setNavWarn(true);
+      setRearDist(0.5);
+      setAlarmLevel(0.8);
+    }
+  }
+
+  /* ============ Phase 3: 80-95 避免追尾 ============ */
+  if (T >= 80 && T < 95) {
+    if (T < 83) {
+      setNav('已为您避免追尾事故', '车辆状态正常');
+      setNavWarn(false);
+      setRearDist(0.5);
+      if (T < 81) {
+        $('rearDot').setAttribute('fill', '#e85a4a');
+        $('rearGlow').setAttribute('fill', '#e85a4a');
+      }
+      /* 宣布避免追尾后，警报开始淡出 */
+      if (T >= 80 && !alarmStopped) stopAlarm();
+    } else if (T < 86) {
+      setNav('已为您避免追尾事故', '系统已记录本次事件');
+      $('rearDot').setAttribute('fill', '#3ddc84');
+      $('rearGlow').setAttribute('fill', '#3ddc84');
+      setRearDist(0.5);
+      $('mapDist').classList.add('safe');
+    } else if (T < 95) {
+      setNav('行驶中', '智能驾驶运行中');
+      setRearDist(0.5);
+      $('speedValue').classList.remove('warn');
+      $('speedMode').classList.remove('warn');
+      $('ringFg').classList.remove('warn');
+    }
+  }
+
+  /* ============ Phase 4: 95-110 过渡（全静音） ============ */
+  if (T >= 95 && T < 110) {
+    if (!ambientStopped) stopAmbient();
+    if (!alarmStopped) stopAlarm();
+    var fadeT = Math.min(1, (T - 95) / 5);
+    $('dashboard').style.opacity = 1 - fadeT;
+    if (T >= 100) {
+      $('dashboard').style.opacity = '0';
+      $('lockScreen').classList.add('on');
+    }
+  }
+
+  /* ============ Phase 5: 110+ 手机消息（全静音） ============ */
+  if (T >= 110) {
+    $('dashboard').style.opacity = '0';
+    $('lockScreen').classList.add('on');
+    if (T >= 112 && !$('lockList').children.length) {
+      addMessage('妈妈', '加班这么晚是不是不回来吃饭了', '昨天 23:41');
+    }
+    if (T >= 117 && $('lockList').children.length === 1) {
+      addMessage('妈妈', '饭热好了在微波炉，记得回来自己吃', '昨天 23:43');
+    }
+    if (T >= 125) {
+      $('signature').classList.add('on');
+    }
+  }
+
+  /* 干扰：状态栏时间跳秒 */
+  if (T > 5 && T < 6 && Math.random() < 0.02) {
+    $('sbTime').textContent = '00:12:6' + Math.floor(Math.random() * 10);
+  }
+
+  requestAnimationFrame(update);
+}
+
+function addMessage(from, text, time) {
+  var list = $('lockList');
+  var div = document.createElement('div');
+  div.className = 'lock-msg';
+  div.innerHTML =
+    '<div class="msg-avatar">妈</div>' +
+    '<div class="msg-body">' +
+      '<div class="msg-from">' + from + '</div>' +
+      '<div class="msg-text">' + text + '</div>' +
+    '</div>' +
+    '<div class="msg-time">' + time + '</div>';
+  div.addEventListener('click', function () {
+    initAudio();
+    sfxNotify();
+    toast('消息来自：妈妈');
+  });
+  list.appendChild(div);
+  requestAnimationFrame(function () { div.classList.add('in'); });
+  if (actx && audioOn) sfxNotify();
+}
+
+/* =========================================================
+   音量
+   ========================================================= */
+$('volBtn').addEventListener('click', function () {
+  audioOn = !audioOn;
+  initAudio();
+  setMaster(audioOn);
+  $('volIcon').style.opacity = audioOn ? '1' : '.3';
+  toast(audioOn ? '音效已开启' : '音效已关闭');
+});
+
+/* =========================================================
+   拦截返回
+   ========================================================= */
+try { history.pushState({ v: 1 }, '', location.href); } catch (e) {}
+window.addEventListener('popstate', function () {
+  try { history.pushState({ v: 1 }, '', location.href); } catch (e) {}
+  toast('当前页面不可返回');
+});
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' || e.keyCode === 27) {
+    e.preventDefault();
+    toast('当前页面不可返回');
+    return false;
+  }
+}, true);
+
+/* =========================================================
+   启动
+   ========================================================= */
+document.addEventListener('pointerdown', initAudio, { once: true });
+
+fitStage();
+setTimeout(fitStage, 60);
+setTimeout(fitStage, 300);
+
+$('sbBattFill').style.width = '82%';
+$('ringFg').setAttribute('stroke-dashoffset', 754);
+
+requestAnimationFrame(update);
+
+})();
+</script>
 </body>
 </html>
